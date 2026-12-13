@@ -17,6 +17,10 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
           <Route path="photography" element={<PhotographyPage />} />
+          <Route
+            path="videography"
+            element={<PhotographyPage key="videography" initialMediaType="videos" />}
+          />
           <Route path="book" element={<Navigate to="/contact" replace />} />
           <Route path="magazines" element={<MagazinesPage />} />
           <Route path="articles" element={<ArticlesPage />} />

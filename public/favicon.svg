@@ -1,4 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#0e0d0c"/>
-  <text x="32" y="44" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#f3efe6">Z</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Zeal Icon</title>
+  <desc id="desc">A violet glass-inspired Zeal Icon monogram</desc>
+  <defs>
+    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#874BDE"/>
+      <stop offset="0.58" stop-color="#5022B0"/>
+      <stop offset="1" stop-color="#300C97"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="16" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity="0.42"/>
+      <stop offset="0.45" stop-color="#CFBAED" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="#0e0d0c"/>
+  <rect x="3" y="3" width="58" height="58" rx="16" fill="url(#bg)"/>
+  <path d="M9 11c12-8 26-9 41-3 4 2 7 5 8 9-15-6-31-4-49 7-3 2-5 0-4-3 1-4 2-7 4-10Z" fill="url(#shine)"/>
+  <path d="M17 19h30v7L29 43h18v8H17v-7l18-17H17v-8Z" fill="#F3EFE6"/>
+  <rect x="3.5" y="3.5" width="57" height="57" rx="15.5" fill="none" stroke="#fff" stroke-opacity="0.28"/>
 </svg>

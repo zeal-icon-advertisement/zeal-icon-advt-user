@@ -13,7 +13,7 @@ export default function Footer() {
         <div className="grid gap-10 md:grid-cols-12 md:items-start md:gap-8">
           <div className="min-w-0 md:col-span-5">
             <Wordmark to="/" />
-            <p className="mt-4 max-w-xs text-sm leading-7 text-muted">
+            <p className="mt-4 max-w-xs text-sm leading-7 text-[#a5a5a5]">
               Photography now. Magazines and articles soon.
             </p>
             <div className="mt-6">
@@ -28,7 +28,7 @@ export default function Footer() {
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="inline-flex items-center gap-2 text-sm text-muted transition duration-300 hover:text-white hover:translate-x-0.5"
+                    className="inline-flex items-center gap-2 text-sm text-[#a5a5a5] transition duration-300 hover:text-white hover:translate-x-0.5"
                   >
                     {link.label}
                     {link.soon ? <SoonBadge /> : null}
@@ -40,7 +40,7 @@ export default function Footer() {
 
           <div className="min-w-0 md:col-span-4 md:text-right">
             <p className="label text-subtle">Studio</p>
-            <div className="mt-4 space-y-3 text-sm leading-7 text-muted">
+            <div className="mt-4 space-y-3 text-sm leading-7 text-[#a5a5a5]">
               <a
                 href={`mailto:${studioContact.email}`}
                 className="block break-all transition duration-300 hover:text-white sm:break-normal"
@@ -49,7 +49,7 @@ export default function Footer() {
               </a>
               <a
                 href={`tel:+${studioContact.whatsapp}`}
-                className="block break-words text-text-accent transition duration-300 hover:text-white"
+                className="block wrap-break-word text-[#d7c7a8] transition duration-300 hover:text-white"
               >
                 {studioContact.phoneDisplay}
               </a>
@@ -57,7 +57,7 @@ export default function Footer() {
             </div>
             <div className="mt-6 md:flex md:justify-end">
               <Button to="/contact" variant="cta" className="w-full px-5 py-3 md:w-auto">
-                Contact Us
+                Contact us
               </Button>
             </div>
           </div>

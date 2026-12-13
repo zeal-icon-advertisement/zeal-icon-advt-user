@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { PHOTOGRAPHY_CATEGORIES } from '../lib/navigation'
+import { PHOTOGRAPHY_CATEGORIES, VIDEOGRAPHY_CATEGORIES } from '../lib/navigation'
 import { getYouTubeVideoId } from '../lib/youtube'
 import GalleryLightbox from '../components/photography/GalleryLightbox'
+import FolderGalleryImage from '../components/photography/FolderGalleryImage'
 import CategoryFilter from '../components/ui/CategoryFilter'
 import Reveal from '../components/ui/Reveal'
+import { getPhotographyFolderImages } from '../lib/photographyImages'
 
 const MEDIA_FILTERS = [
   { name: 'Photos', slug: 'photos' },
@@ -13,35 +15,53 @@ const MEDIA_FILTERS = [
 
 const MEDIA_TYPES = { photos: 'photo', videos: 'video' }
 
-export default function PhotographyPage() {
+export default function PhotographyPage({ initialMediaType = 'all' }) {
   const [params, setParams] = useSearchParams()
-  const initialCategory = params.get('category') || PHOTOGRAPHY_CATEGORIES[0].slug
-  const initialSubItem = params.get('subItem') || PHOTOGRAPHY_CATEGORIES[0].subItems[0].slug
+  const isVideography = initialMediaType === 'videos'
+  const categories = isVideography ? VIDEOGRAPHY_CATEGORIES : PHOTOGRAPHY_CATEGORIES
+  const requestedCategory = params.get('category')
+  const initialCategory = categories.some((category) => category.slug === requestedCategory)
+    ? requestedCategory
+    : categories[0].slug
+  const initialCategoryData = categories.find((category) => category.slug === initialCategory)
+  const requestedSubItem = params.get('subItem')
+  const initialSubItem = initialCategoryData.subItems.some((item) => item.slug === requestedSubItem)
+    ? requestedSubItem
+    : initialCategoryData.subItems[0].slug
   const [openCategory, setOpenCategory] = useState(null)
   const [activeCategory, setActiveCategory] = useState(initialCategory)
   const [activeSubItem, setActiveSubItem] = useState(initialSubItem)
-  const [activeMediaType, setActiveMediaType] = useState('all')
+  const [activeMediaType, setActiveMediaType] = useState(initialMediaType)
   const [lightboxIndex, setLightboxIndex] = useState(null)
 
   const currentCategory =
-    PHOTOGRAPHY_CATEGORIES.find((category) => category.slug === activeCategory) ||
-    PHOTOGRAPHY_CATEGORIES[0]
+    categories.find((category) => category.slug === activeCategory) || categories[0]
 
   const currentSubItem =
     currentCategory.subItems.find((item) => item.slug === activeSubItem) || currentCategory.subItems[0]
 
+  const folderImages = useMemo(
+    () => (!isVideography ? getPhotographyFolderImages(currentCategory.slug, currentSubItem.slug) : []),
+    [currentCategory.slug, currentSubItem.slug, isVideography],
+  )
+
   const mediaItems = useMemo(
     () => [
-      ...currentSubItem.gallery.map((image, index) => {
-        const item = typeof image === 'string' ? { src: image, orientation: 'landscape' } : image
-        return {
-          id: `${currentSubItem.slug}-photo-${index}`,
-          type: 'photo',
-          src: item.src,
-          orientation: item.orientation,
-          title: `${currentSubItem.name} sample`,
-        }
-      }),
+      ...(!isVideography
+        ? (folderImages.length ? folderImages : currentSubItem.gallery).map((image, index) => {
+            const item = typeof image === 'string' ? { src: image, orientation: 'landscape' } : image
+            return {
+              id: `${currentSubItem.slug}-photo-${index}`,
+              type: 'photo',
+              src: item.src,
+              orientation: item.orientation || currentSubItem.gallery[index]?.orientation || 'landscape',
+              title: item.filename || item.alt || `${currentSubItem.name} portfolio image ${index + 1}`,
+              alt: item.alt || '',
+              attribution: item.attribution,
+              isFolderImage: Boolean(folderImages.length),
+            }
+          })
+        : []),
       ...(currentSubItem.videos || []).map((video) => {
         const youtubeId = getYouTubeVideoId(video.videoUrl)
         return {
@@ -52,7 +72,7 @@ export default function PhotographyPage() {
         }
       }),
     ],
-    [currentSubItem],
+    [currentSubItem, folderImages, isVideography],
   )
 
   const visibleMedia = useMemo(
@@ -99,16 +119,17 @@ export default function PhotographyPage() {
     <>
       <section className="container-site py-16 md:py-24">
         <h1 className="mt-4 max-w-3xl font-display text-5xl leading-[0.95] md:text-7xl">
-          Photography &amp; Videography
+          {isVideography ? 'Videography' : 'Photography & Videography'}
         </h1>
         <p className="mt-5 max-w-3xl text-base leading-7 text-muted md:text-lg">
-          Weddings &amp; Celebrations, Commercial, Fashion &amp; Lifestyle, Hospitality, Real Estate,
-          Corporate, Podcast, Healthcare, and Education — curated, not catalogued.
+          {isVideography
+            ? 'Wedding films and behind-the-scenes stories across movies, webseries, and music videos.'
+            : 'Weddings & Celebrations, Commercial, Fashion & Lifestyle, Hospitality, Real Estate, Corporate, Podcast, Healthcare, and Education — curated, not catalogued.'}
         </p>
 
         <div className="mt-10">
           <div className="flex flex-wrap gap-2 md:gap-3">
-            {PHOTOGRAPHY_CATEGORIES.map((category) => {
+            {categories.map((category) => {
               const selected = activeCategory === category.slug
               const open = openCategory === category.slug
 
@@ -116,16 +137,22 @@ export default function PhotographyPage() {
                 <div
                   key={category.slug}
                   className="relative inline-block pb-2"
-                  onMouseEnter={() => handleCategoryHover(category.slug)}
+                  onMouseEnter={() => {
+                    if (!isVideography) handleCategoryHover(category.slug)
+                  }}
                   onMouseLeave={(event) => {
+                    if (isVideography) return
                     const next = event.relatedTarget
-                    if (next && event.currentTarget.contains(next)) return
+                    if (next instanceof Node && event.currentTarget.contains(next)) return
                     setOpenCategory((value) => (value === category.slug ? null : value))
                   }}
-                  onFocus={() => handleCategoryHover(category.slug)}
+                  onFocus={() => {
+                    if (!isVideography) handleCategoryHover(category.slug)
+                  }}
                   onBlur={(event) => {
+                    if (isVideography) return
                     const next = event.relatedTarget
-                    if (next && event.currentTarget.contains(next)) return
+                    if (next instanceof Node && event.currentTarget.contains(next)) return
                     setOpenCategory((value) => (value === category.slug ? null : value))
                   }}
                 >
@@ -133,6 +160,13 @@ export default function PhotographyPage() {
                     type="button"
                     onClick={() => {
                       setLightboxIndex(null)
+                      if (isVideography) {
+                        if (!selected) {
+                          setActiveCategory(category.slug)
+                          setActiveSubItem(category.subItems[0].slug)
+                        }
+                        return
+                      }
                       setOpenCategory(open ? null : category.slug)
                       if (!selected) {
                         setActiveCategory(category.slug)
@@ -148,7 +182,7 @@ export default function PhotographyPage() {
                     {category.name}
                   </button>
 
-                  {open ? (
+                  {open && !isVideography ? (
                     <div className="glass glass-strong absolute left-0 top-full z-30 w-[min(18rem,80vw)] rounded border border-line bg-elevated p-2 shadow-[0_20px_50px_rgba(0,0,0,0.22)] pointer-events-auto" style={{ marginTop: 0 }}>
                       {category.subItems.map((item) => {
                         const isSelected = activeSubItem === item.slug && activeCategory === category.slug
@@ -176,6 +210,20 @@ export default function PhotographyPage() {
       </section>
 
       <section className="container-site pb-24">
+        {isVideography ? (
+          <div className="mb-6">
+            <CategoryFilter
+              categories={currentCategory.subItems}
+              active={activeSubItem}
+              onChange={(slug) => {
+                setActiveSubItem(slug)
+                setLightboxIndex(null)
+              }}
+              label={`${currentCategory.name} sections`}
+              includeAll={false}
+            />
+          </div>
+        ) : null}
         <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="label text-subtle">Selected focus</p>
@@ -184,21 +232,25 @@ export default function PhotographyPage() {
             </h2>
           </div>
           <p className="max-w-xl text-sm leading-6 text-muted md:text-right">
-            Sample frames for this stream, designed to show the visual language and service depth.
+            {isVideography
+              ? 'Internet-sourced demo media; creator and license credits are linked with each item.'
+              : 'Sample frames for this stream, designed to show the visual language and service depth.'}
           </p>
         </div>
 
-        <div className="mb-6">
-          <CategoryFilter
-            categories={MEDIA_FILTERS}
-            active={activeMediaType}
-            onChange={(type) => {
-              setActiveMediaType(type)
-              setLightboxIndex(null)
-            }}
-            label="Gallery media type"
-          />
-        </div>
+        {!isVideography ? (
+          <div className="mb-6">
+            <CategoryFilter
+              categories={MEDIA_FILTERS}
+              active={activeMediaType}
+              onChange={(type) => {
+                setActiveMediaType(type)
+                setLightboxIndex(null)
+              }}
+              label="Gallery media type"
+            />
+          </div>
+        ) : null}
 
         {galleryRows.length ? (
           <div className="space-y-4">
@@ -221,29 +273,58 @@ export default function PhotographyPage() {
                       type="button"
                       onClick={() => setLightboxIndex(index)}
                       aria-label={`Open ${item.type === 'video' ? 'video' : 'photo'}: ${item.title}`}
-                      className="glass group relative block w-full overflow-hidden border border-line bg-soft text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                      className="glass group relative block w-full overflow-hidden border border-line bg-soft text-left focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent"
                     >
-                      <span
-                        className={`glass-inner relative block overflow-hidden bg-soft ${
-                          row.orientation === 'landscape' ? 'aspect-[3/2]' : 'aspect-[3/4]'
-                        }`}
-                      >
-                        <img
-                          src={item.type === 'video' ? item.thumbnailUrl : item.src}
-                          alt={item.title}
-                          loading="lazy"
-                          decoding="async"
-                          className="photo-zoom block h-full w-full object-contain"
+                      {item.type === 'photo' && item.isFolderImage ? (
+                        <FolderGalleryImage
+                          src={item.src}
+                          alt={item.alt}
+                          orientation={row.orientation}
                         />
-                        {item.type === 'video' ? (
-                          <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/10">
-                            <span className="glass-dark flex size-12 items-center justify-center rounded-full border border-white/75 bg-black/40 text-white transition group-hover:scale-110">
-                              <span aria-hidden="true" className="ml-1 border-y-[6px] border-y-transparent border-l-[9px] border-l-current" />
-                            </span>
+                      ) : (
+                        <span
+                          className={`glass-inner relative block overflow-hidden bg-soft ${
+                            row.orientation === 'landscape' ? 'aspect-3/2' : 'aspect-3/4'
+                          }`}
+                        >
+                          <img
+                            src={item.type === 'video' ? item.thumbnailUrl : item.src}
+                            alt={item.type === 'video' ? '' : item.alt || ''}
+                            loading="lazy"
+                            decoding="async"
+                            className="photo-zoom block h-full w-full object-contain"
+                          />
+                        </span>
+                      )}
+                      {item.type === 'video' ? (
+                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/10">
+                          <span className="glass-dark flex size-12 items-center justify-center rounded-full border border-white/75 bg-black/40 text-white transition group-hover:scale-110">
+                            <span aria-hidden="true" className="ml-1 border-y-[6px] border-y-transparent border-l-[9px] border-l-current" />
                           </span>
-                        ) : null}
-                      </span>
+                        </span>
+                      ) : null}
                     </button>
+                    {item.attribution ? (
+                      <p className="mt-2 text-xs text-subtle">
+                        <a
+                          href={item.attribution.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline decoration-line underline-offset-2 hover:text-fg"
+                        >
+                          {item.attribution.author}
+                        </a>
+                        {' · '}
+                        <a
+                          href={item.attribution.licenseUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="underline decoration-line underline-offset-2 hover:text-fg"
+                        >
+                          {item.attribution.license}
+                        </a>
+                      </p>
+                    ) : null}
                   </Reveal>
                 ))}
               </div>
@@ -251,7 +332,9 @@ export default function PhotographyPage() {
           </div>
         ) : (
           <p className="py-12 text-center text-muted">
-            No {activeMediaType} in this selection yet.
+            {currentCategory.slug === 'behind-the-scenes'
+              ? `No ${currentSubItem.name.toLowerCase()} behind-the-scenes videos added yet.`
+              : `No ${activeMediaType} in this selection yet.`}
           </p>
         )}
       </section>

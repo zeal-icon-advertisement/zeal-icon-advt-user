@@ -130,7 +130,7 @@ export function AboutPage() {
 
         <div className="about-hero-art-wrap">
           <div className="about-hero-art glass">
-            <img src="/website-content/banner.jpg" alt="" className="about-hero-image" />
+            <img src="/website-content/hero.jpg" alt="" className="about-hero-image" />
             <span className="about-art-orbit about-art-orbit-one" aria-hidden="true" />
             <span className="about-art-orbit about-art-orbit-two" aria-hidden="true" />
             <span className="about-art-glow" aria-hidden="true" />
@@ -278,51 +278,52 @@ export function AboutPage() {
 export function ContactPage() {
   return (
     <section className="container-site py-16 md:py-24">
-      <div className="max-w-xl">
-        <p className="text-sm tracking-wide text-subtle uppercase">Contact</p>
-        <h1 className="mt-3 font-sans text-3xl font-medium tracking-tight text-fg md:text-4xl">
-          Inquiry
+      <div className="max-w-2xl">
+        <p className="label text-text-accent">Contact</p>
+        <h1 className="mt-3 font-display text-5xl leading-[0.96] md:text-6xl">
+          Let’s build your next story.
         </h1>
-        <p className="mt-4 text-[0.98rem] leading-7 text-muted">
-          Ask a question, share your event details, or reach us on Instagram, LinkedIn or WhatsApp.
+        <p className="mt-4 max-w-xl text-[0.98rem] leading-7 text-[#a5a5a5]">
+          Share your event, brand, or campaign idea and we’ll shape a visual direction that feels cinematic, intentional and unforgettable.
         </p>
       </div>
 
       <div className="mt-12 grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-        <div className="glass rounded-xl border border-line bg-elevated p-6 md:p-8 lg:col-span-7">
-          <h2 className="font-sans text-lg font-medium tracking-tight text-fg">Send a message</h2>
+        <div className="rounded-[28px] border border-white/10 bg-[#1b1b1b] p-6 shadow-[0_18px_40px_rgba(0,0,0,0.26)] md:p-8 lg:col-span-7">
+          <h2 className="font-display text-3xl leading-none text-[#f5f0e8]">Send a message</h2>
+          <p className="mt-2 text-sm text-[#a5a5a5]">Tell us about your brief, timeline, and vision.</p>
           <div className="mt-6">
             <InquiryForm />
           </div>
         </div>
 
-        <aside className="glass rounded-xl border border-line bg-elevated p-6 md:p-8 lg:col-span-5">
+        <aside className="rounded-[28px] border border-white/10 bg-[#1b1b1b] p-6 shadow-[0_18px_40px_rgba(0,0,0,0.26)] md:p-8 lg:col-span-5">
           <SocialInquiry />
 
-          <div className="mt-8 space-y-5 border-t border-line pt-8">
+          <div className="mt-8 space-y-5 border-t border-white/10 pt-8">
             <div>
-              <p className="text-sm text-muted">Studio email</p>
+              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-[#d7c7a8]">Studio email</p>
               <a
                 href={`mailto:${studioContact.email}`}
-                className="mt-1.5 block break-all text-[0.95rem] text-muted transition duration-300 hover:text-white sm:break-normal"
+                className="mt-1.5 block break-all text-[0.95rem] text-[#a5a5a5] transition duration-300 hover:text-white sm:break-normal"
               >
                 {studioContact.email}
               </a>
             </div>
             <div>
-              <p className="text-sm text-muted">Phone / WhatsApp</p>
+              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-[#d7c7a8]">Phone / WhatsApp</p>
               <a
                 href={`https://wa.me/${studioContact.whatsapp}`}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1.5 block break-words text-[0.95rem] text-text-accent transition duration-300 hover:text-white"
+                className="mt-1.5 block wrap-break-word text-[0.95rem] text-[#d7c7a8] transition duration-300 hover:text-white"
               >
                 {studioContact.phoneDisplay}
               </a>
             </div>
             <div>
-              <p className="text-sm text-muted">Studio address</p>
-              <p className="mt-1.5 text-[0.95rem] leading-7 text-muted">{studioContact.address}</p>
+              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-[#d7c7a8]">Studio address</p>
+              <p className="mt-1.5 text-[0.95rem] leading-7 text-[#a5a5a5]">{studioContact.address}</p>
             </div>
           </div>
         </aside>

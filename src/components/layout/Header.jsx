@@ -1,30 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import Wordmark from '../brand/Wordmark'
 import SoonBadge from '../ui/SoonBadge'
 import Button from '../ui/Button'
 import { NAV_LINKS } from '../../lib/navigation'
 
+function subscribeToScroll(onChange) {
+  window.addEventListener('scroll', onChange, { passive: true })
+  return () => window.removeEventListener('scroll', onChange)
+}
+
+function getCompactSnapshot() {
+  return window.scrollY > 2
+}
+
 export default function Header() {
-  const [open, setOpen] = useState(false)
-  const [compact, setCompact] = useState(false)
+  const [openPath, setOpenPath] = useState(null)
+  const compact = useSyncExternalStore(subscribeToScroll, getCompactSnapshot, () => false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const open = openPath === pathname
   const isHome = pathname === '/'
   const overHero = isHome && !compact && !open
-
-  useEffect(() => {
-    function onScroll() {
-      setCompact(window.scrollY > 2)
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  useEffect(() => {
-    setOpen(false)
-  }, [pathname])
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
@@ -41,14 +38,14 @@ export default function Header() {
       style={{ background: overHero ? 'transparent' : 'var(--bg)' }}
     >
       <div
-        className={`site-nav-surface glass glass-strong container-site relative ${
+        className={`site-nav-surface container-site relative ${
           compact ? 'site-nav-compact py-2.5 lg:py-2.5' : 'site-nav-expanded py-3.5 lg:py-4'
         }`}
       >
         <button
           type="button"
           className="site-nav-toggle inline-flex h-10 w-10 shrink-0 items-center justify-center text-current transition duration-300 hover:text-accent xl:hidden"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpenPath((current) => (current === pathname ? null : pathname))}
           aria-expanded={open}
           aria-label="Menu"
         >
@@ -68,12 +65,12 @@ export default function Header() {
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `nav-link inline-flex items-center gap-2 whitespace-nowrap label transition duration-300 ${
+                `nav-link inline-flex items-center gap-2 whitespace-nowrap text-[0.62rem] font-semibold uppercase tracking-[0.18em] transition duration-300 ${
                   isActive
                     ? 'is-active text-white'
                     : overHero
-                      ? 'text-muted hover:text-white'
-                      : 'text-muted hover:text-white'
+                      ? 'text-[#d6d1c7] hover:text-white'
+                      : 'text-[#b9b1a6] hover:text-white'
                 }`
               }
             >
@@ -89,7 +86,7 @@ export default function Header() {
             variant="cta"
             className={`site-nav-cta-button ${compact ? 'px-4 py-2.5 text-[0.62rem]' : 'px-5 py-2.5'}`}
           >
-            Contact Us
+            Contact us
           </Button>
         </div>
       </div>
@@ -105,7 +102,7 @@ export default function Header() {
               type="button"
               className="flex w-full items-center justify-between border-b border-line py-4 text-left transition duration-300 hover:text-white"
               onClick={() => {
-                setOpen(false)
+                setOpenPath(null)
                 navigate(link.to)
               }}
             >
@@ -115,8 +112,8 @@ export default function Header() {
           ))}
 
           <div className="mt-6">
-            <Button to="/contact" variant="cta" className="w-full" onClick={() => setOpen(false)}>
-              Contact Us →
+            <Button to="/contact" variant="cta" className="w-full" onClick={() => setOpenPath(null)}>
+              Contact us →
             </Button>
           </div>
         </nav>

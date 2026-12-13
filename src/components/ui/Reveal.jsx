@@ -2,17 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 
 export default function Reveal({ children, className = '', delay = 0 }) {
   const ref = useRef(null)
-  const [shown, setShown] = useState(false)
+  const [shown, setShown] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
-      setShown(true)
-      return
-    }
+    if (reduced) return
 
     const observer = new IntersectionObserver(
       ([entry]) => {

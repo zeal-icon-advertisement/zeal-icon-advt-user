@@ -1,264 +1,72 @@
-# Zeal Icon Advertisement — User Site
+# Zeal Icon Advertisement
 
-Public-facing website for **Zeal Icon Advertisement**, a photography-first creative media brand.
+Public-facing React site for Zeal Icon Advertisement. The admin/CMS portal is maintained separately.
 
-This repo is the **user / visitor site only**.  
-The **admin / CMS portal** will live in a separate repository.
+## Current site
 
----
-
-## Brand focus
-
-| Product | Status |
-|---------|--------|
-| **Photography** | Live (primary) |
-| **Magazines** | Coming soon |
-| **Articles** | Coming soon |
-
-### Photography categories
-
-- Wedding Shoots  
-- Pre-Wedding Shoots  
-- Corporate Events Shoots  
-- Promotional Shoots  
-- Interior Shoots  
-
----
-
-## Features (current)
-
-### Frontend experience
-- Premium dark-first UI (light mode toggle in header)
-- Mobile-first layout (hamburger on the left on mobile)
-- Responsive homepage: Hero → Services → Explore Photography → Footer
-- Photography gallery with category and media filters
-- Fullscreen photo and video viewer
-- Magazines & Articles coming-soon pages
-- About & Contact pages
-
-### Contact & booking
-- **Contact Us** inquiry form (saved in browser `localStorage` until backend is ready)
-- Direct social shortcuts: **Instagram**, **WhatsApp**, **LinkedIn**
-- **Book a Shoot** flow (photography only):
-  - Choose shoot type
-  - Pick available date / time
-  - Confirm booking (stored in `localStorage` for now)
-  - Optional WhatsApp confirmation link after booking
-
-### Content (Phase 1)
-- Local **placeholder photography** data for UI development
-- Supabase client + SQL schema prepared for live published photos later
-- Site is designed to **read** published content only (admin writes)
-
----
-
-## Tech stack
-
-| Layer | Choice |
-|-------|--------|
-| Framework | React 19 |
-| Bundler | Vite 8 |
-| Routing | React Router 7 |
-| Styling | Tailwind CSS 4 |
-| Backend (planned) | Supabase (Postgres + Storage) |
-| Lint | Oxlint |
-
----
-
-## Project structure
-
-```text
-zeal-icon-advt-user/
-├── public/                 # Static assets (favicon, brand images)
-├── src/
-│   ├── components/
-│   │   ├── brand/          # Wordmark
-│   │   ├── contact/        # Inquiry form, social inquiry
-│   │   ├── home/           # Hero, Services, Explore
-│   │   ├── layout/         # Header, Footer, Layout
-│   │   ├── photography/    # Gallery lightbox
-│   │   └── ui/             # Buttons, filters, badges, social icons
-│   ├── context/            # Theme (dark / light)
-│   ├── data/               # Placeholder content + studio contact links
-│   ├── lib/                # Supabase, booking helpers, navigation
-│   ├── pages/              # Route pages
-│   ├── App.jsx
-│   ├── main.jsx
-│   └── index.css
-├── supabase/
-│   └── schema.sql          # Photographs table + RLS (public read published)
-├── .env.example
-├── .gitignore
-├── package.json
-└── vite.config.js
-```
-
----
+- Home page with a hero and animated, keyboard-accessible services marquee.
+- Photography gallery with categories, photo/video filters, and a keyboard-accessible lightbox.
+- Videography gallery with Weddings & Celebrations and BTS demo clips. External demo media includes creator/license links and is not represented as studio client work.
+- About, Contact, Magazines-coming-soon, and Articles-coming-soon pages.
+- Contact inquiries are submitted to Supabase when the project is configured. There is no localStorage submission fallback; failures are reported to the visitor.
 
 ## Routes
 
 | Path | Page |
-|------|------|
-| `/` | Homepage |
+| --- | --- |
+| `/` | Home |
 | `/photography` | Photography gallery |
-| `/book` | Book a shoot (availability + booking) |
-| `/contact` | Inquiry form + social links |
+| `/videography` | Wedding and BTS video demos |
 | `/about` | About the studio |
+| `/contact` | Inquiry form and contact links |
 | `/magazines` | Coming soon |
 | `/articles` | Coming soon |
+| `/book` | Redirects to `/contact` |
+| `/home` | Redirects to `/` |
 
----
+## Requirements
 
-## Getting started
+Vite 8.3.0 requires Node.js `^20.19.0 || >=22.12.0` (Node 20.19.x or 22.12+). Use a supported Node version and npm.
 
-### Requirements
-
-- Node.js 18+ (recommended: latest LTS)
-- npm
-
-### Install
+## Local development
 
 ```bash
 npm install
-```
-
-### Environment
-
-Copy the example env file:
-
-```bash
-cp .env.example .env
-```
-
-Fill values when Supabase is ready:
-
-```env
-VITE_SUPABASE_URL=your_supabase_project_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-```
-
-> Without these keys, the UI still runs using local placeholder photography.
-
-### Run locally
-
-```bash
 npm run dev
 ```
 
-Open the URL shown in the terminal (usually `http://localhost:5173`).
+Run the configured linter with `npm run lint`. `npm run build` builds the site and runs the postbuild sitemap generator. Set `VITE_SITE_URL` to the production site origin to generate absolute sitemap and canonical URLs. Without it, the build warns and skips sitemap generation; local route canonicals use the current origin.
 
-### Build for production
+## Environment
 
-```bash
-npm run build
-npm run preview
+Copy `.env.example` to `.env` and set:
+
+```env
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+VITE_SITE_URL=
 ```
 
-### Lint
+Only the Supabase anon/public key may be used in frontend configuration. Never expose a service-role key or other secret through a `VITE_*` variable. If Supabase is not configured, inquiry submission reports an unavailable service and provides the studio email instead of claiming success.
 
-```bash
-npm run lint
-```
+## Supabase
 
----
+Run `supabase/schema.sql` in the Supabase SQL editor. It defines:
 
-## Configure studio contact & social links
+- `photographs`, whose published rows are publicly readable through RLS. The current gallery still uses placeholder data; live Supabase photo reads are not implemented here.
+- `inquiries`, which permits validated public inserts but has no public read policy. Review submitted inquiries in the Supabase dashboard or a separately maintained admin tool. No email/WhatsApp notification service is configured.
 
-Edit **`src/data/placeholderContent.js`** → `studioContact`:
+Configure the project URL and anon key in the deployment environment. The database migration must be applied to that project before contact submissions can succeed.
 
-```js
-export const studioContact = {
-  email: 'studio@yourdomain.com',
-  phoneDisplay: '+91 XXXXX XXXXX',
-  whatsapp: '91XXXXXXXXXX', // country code + number, no + or spaces
-  instagram: 'https://instagram.com/your_username',
-  linkedin: 'https://linkedin.com/company/your_page',
-}
-```
+## Content and external services
 
-These power:
+Photography placeholders and studio contact/social links are in `src/data/placeholderContent.js` and `src/lib/navigation.js`. Gallery photos use local assets and Unsplash URLs. Demo videos use third-party sources, including Wikimedia Commons; retain their displayed attribution/license links and confirm rights for the intended use.
 
-- Header / footer / hero social icons  
-- Contact page WhatsApp / Instagram / LinkedIn buttons  
-- Post-booking WhatsApp confirmation link  
+## Project structure
 
----
-
-## Theme
-
-- Default: **dark**
-- Preference stored in `localStorage` key: `zealicon-theme`
-- Toggle lives in the header (visible in both light and dark modes)
-
----
-
-## Local data (until CMS / Supabase)
-
-| Data | Storage key | Notes |
-|------|-------------|--------|
-| Photography | `src/data/placeholderContent.js` | Placeholder Unsplash images |
-| Contact inquiries | `zealicon-inquiries` | Browser `localStorage` |
-| Shoot bookings | `zealicon-shoot-bookings` | Browser `localStorage` |
-
-Clear site data in the browser to reset demo inquiries/bookings.
-
----
-
-## Supabase (next content phase)
-
-1. Create a Supabase project  
-2. Run `supabase/schema.sql` in the SQL editor  
-3. Create a **public** Storage bucket named `photography`  
-4. Put URL + anon key in `.env`  
-5. Admin portal (separate repo) uploads images and publishes rows  
-6. This user site displays `status = 'published'` photographs only  
-
-RLS policy (already in schema): anonymous users can **read published** photos only.
-
----
-
-## Roadmap
-
-| Phase | Scope |
-|-------|--------|
-| **1 (now)** | Frontend UI/UX, placeholder content, inquiry + booking UI |
-| **2** | Live photography from Supabase |
-| **3** | Magazine system |
-| **4** | Articles system |
-| **5** | Admin / CMS (separate repo) |
-
----
-
-## Git / GitHub notes
-
-Ignored (do not commit):
-
-- `node_modules/`
-- `dist/`
-- `.env` and other secrets
-- OS / IDE / cache files  
-
-Safe to commit:
-
-- Source code  
-- `.env.example`  
-- `supabase/schema.sql`  
-- Public assets  
-
----
-
-## Scripts summary
-
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start Vite development server |
-| `npm run build` | Production build → `dist/` |
-| `npm run preview` | Preview production build |
-| `npm run lint` | Run Oxlint |
-
----
-
-## License / ownership
-
-Private project for **Zeal Icon Advertisement**.  
-All brand content and photography remain property of the studio.
+- `src/components/`: layout, home, contact, gallery, and UI components
+- `src/pages/`: route page components
+- `src/lib/`: navigation, Supabase client, SEO metadata, and helpers
+- `public/`: static brand and website content
+- `scripts/generate-sitemap.js`: build-time sitemap generation when `VITE_SITE_URL` is set
+- `supabase/schema.sql`: database tables and RLS policies

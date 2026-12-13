@@ -6,10 +6,20 @@ const portraitImage = (id, extra = '') => {
 const gallery = (...items) =>
   items.map((item) => {
     if (typeof item === 'string') return portraitImage(item)
-    return { src: portraitImage(item.id), orientation: item.orientation }
+    return { src: portraitImage(item.id), orientation: item.orientation, alt: item.alt || '' }
   })
 
 const subItem = (name, slug, images, videos = []) => ({ name, slug, gallery: images, videos })
+const commonsVideo = ({ id, title, author, license, licenseUrl, videoUrl, thumbnailUrl, sourceUrl, sources }) => ({
+  id,
+  type: 'video',
+  title,
+  orientation: 'landscape',
+  videoUrl,
+  thumbnailUrl,
+  sources,
+  attribution: { author, license, licenseUrl, sourceUrl },
+})
 
 export const PHOTOGRAPHY_CATEGORIES = [
   {
@@ -20,9 +30,21 @@ export const PHOTOGRAPHY_CATEGORIES = [
         'Wedding',
         'wedding',
         [
-          { src: '/website-content/photo-01.jpg', orientation: 'landscape' },
-          { src: '/website-content/photo-02.jpg', orientation: 'landscape' },
-          { src: '/website-content/photo-03.jpg', orientation: 'portrait' },
+          {
+            src: '/website-content/wedding-cover.jpg',
+            orientation: 'landscape',
+            alt: 'A cinematic portrait of a woman with purple smoky light for a wedding and celebration story.',
+          },
+          {
+            src: '/website-content/photo-02.jpg',
+            orientation: 'landscape',
+            alt: 'Sunset over a quiet beach as a small wave reaches the sand.',
+          },
+          {
+            src: '/website-content/photo-03.jpg',
+            orientation: 'portrait',
+            alt: 'Woman in a yellow tracksuit posing on an outdoor basketball court.',
+          },
         ],
         [
           {
@@ -38,7 +60,7 @@ export const PHOTOGRAPHY_CATEGORIES = [
             type: 'video',
             title: 'The celebration',
             orientation: 'landscape',
-            thumbnailUrl: '/website-content/photo-01.jpg',
+            thumbnailUrl: '/website-content/wedding-cover.jpg',
             videoUrl: 'https://media.w3.org/2010/05/sintel/trailer_hd.mp4',
           },
           {
@@ -65,10 +87,68 @@ export const PHOTOGRAPHY_CATEGORIES = [
           },
         ],
       ),
-      subItem('Birthday', 'birthday', gallery('photo-1519741497674-611481863552', 'photo-1529156069898-49953e39b3ac', 'photo-1522673607200-164d1b6ce486')),
-      subItem('Maternity', 'maternity', gallery('photo-1517841905240-472988babdf9', 'photo-1524504388940-b1c1722653e1', 'photo-1529156069898-49953e39b3ac')),
-      subItem('House Warming', 'house-warming', gallery('photo-1494526585095-c41746248156', 'photo-1505693416388-ac5ce068fe85', 'photo-1505693416388-ac5ce068fe85')),
-      subItem('Baby & Family', 'baby-family', gallery('photo-1516627145497-ae6968895b74', 'photo-1517841905240-472988babdf9', 'photo-1517309230475-6736d926b979')),
+      subItem('Birthday', 'birthday', gallery('photo-1519741497674-611481863552', 'photo-1529156069898-49953e39b3ac', 'photo-1522673607200-164d1b6ce486'), [
+        commonsVideo({
+          id: 'birthday-family-demo',
+          title: 'Birthday party with family',
+          author: 'Bobjgalindo',
+          license: 'CC BY 4.0',
+          licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+          videoUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/dd/Birthday_party_family_in_northern_Maracay%2C_Venezuela.webm',
+          thumbnailUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Birthday_party_family_in_northern_Maracay%2C_Venezuela.webm/500px--Birthday_party_family_in_northern_Maracay%2C_Venezuela.webm.jpg',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Birthday_party_family_in_northern_Maracay,_Venezuela.webm',
+        }),
+      ]),
+      subItem('Maternity', 'maternity', gallery('photo-1517841905240-472988babdf9', 'photo-1524504388940-b1c1722653e1', 'photo-1529156069898-49953e39b3ac'), [
+        commonsVideo({
+          id: 'maternity-demo',
+          title: 'Protecting pregnant women and babies',
+          author: 'Centers for Disease Control and Prevention',
+          license: 'Public domain',
+          licenseUrl: 'https://commons.wikimedia.org/wiki/File:April_Vital_Signs_-_Zika_Virus-_Protecting_Pregnant_Women_and_Babies.webm',
+          videoUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/84/April_Vital_Signs_-_Zika_Virus-_Protecting_Pregnant_Women_and_Babies.webm',
+          thumbnailUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/April_Vital_Signs_-_Zika_Virus-_Protecting_Pregnant_Women_and_Babies.webm/960px--April_Vital_Signs_-_Zika_Virus-_Protecting_Pregnant_Women_and_Babies.webm.jpg',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:April_Vital_Signs_-_Zika_Virus-_Protecting_Pregnant_Women_and_Babies.webm',
+        }),
+      ]),
+      subItem('House Warming', 'house-warming', gallery('photo-1494526585095-c41746248156', 'photo-1505693416388-ac5ce068fe85', 'photo-1505693416388-ac5ce068fe85'), [
+        commonsVideo({
+          id: 'house-warming-demo',
+          title: 'A new home takes shape',
+          author: 'Polygoon-Profilti / Netherlands Institute for Sound and Vision',
+          license: 'CC BY-SA 3.0 NL',
+          licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en',
+          sources: [
+            {
+              src: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4f/Snelle_woningbouw_volgens_nieuw_systeem_Weeknummer%2C_73-49_-_Open_Beelden_-_59638.ogv/Snelle_woningbouw_volgens_nieuw_systeem_Weeknummer%2C_73-49_-_Open_Beelden_-_59638.ogv.360p.mpeg4.mov',
+              type: 'video/quicktime; codecs="mp4v"',
+            },
+            {
+              src: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4f/Snelle_woningbouw_volgens_nieuw_systeem_Weeknummer%2C_73-49_-_Open_Beelden_-_59638.ogv/Snelle_woningbouw_volgens_nieuw_systeem_Weeknummer%2C_73-49_-_Open_Beelden_-_59638.ogv.240p.vp9.webm',
+              type: 'video/webm; codecs="vp9, opus"',
+            },
+            {
+              src: 'https://upload.wikimedia.org/wikipedia/commons/4/4f/Snelle_woningbouw_volgens_nieuw_systeem_Weeknummer%2C_73-49_-_Open_Beelden_-_59638.ogv',
+              type: 'video/ogg; codecs="theora, vorbis"',
+            },
+          ],
+          videoUrl: 'https://upload.wikimedia.org/wikipedia/commons/4/4f/Snelle_woningbouw_volgens_nieuw_systeem_Weeknummer%2C_73-49_-_Open_Beelden_-_59638.ogv',
+          thumbnailUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Snelle_woningbouw_volgens_nieuw_systeem_Weeknummer%2C_73-49_-_Open_Beelden_-_59638.ogv/330px--Snelle_woningbouw_volgens_nieuw_systeem_Weeknummer%2C_73-49_-_Open_Beelden_-_59638.ogv.jpg',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Snelle_woningbouw_volgens_nieuw_systeem_Weeknummer,_73-49_-_Open_Beelden_-_59638.ogv',
+        }),
+      ]),
+      subItem('Baby & Family', 'baby-family', gallery('photo-1516627145497-ae6968895b74', 'photo-1517841905240-472988babdf9', 'photo-1517309230475-6736d926b979'), [
+        commonsVideo({
+          id: 'baby-family-demo',
+          title: 'A newborn family moment',
+          author: 'Juhan Sonin',
+          license: 'CC BY 2.0',
+          licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+          videoUrl: 'https://upload.wikimedia.org/wikipedia/commons/4/43/New_born_baby_-_video.webm',
+          thumbnailUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/New_born_baby_-_video.webm/960px--New_born_baby_-_video.webm.jpg',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:New_born_baby_-_video.webm',
+        }),
+      ]),
     ],
   },
   {
@@ -156,8 +236,74 @@ export const PHOTOGRAPHY_CATEGORIES = [
   },
 ]
 
+export const VIDEOGRAPHY_CATEGORIES = [
+  {
+    name: 'Weddings & Celebrations',
+    slug: 'weddings-celebrations',
+    subItems: PHOTOGRAPHY_CATEGORIES[0].subItems,
+  },
+  {
+    name: 'Behind the Scenes (BTS)',
+    slug: 'behind-the-scenes',
+    subItems: [
+      {
+        name: 'Movies',
+        slug: 'movies',
+        gallery: [],
+        videos: [
+          commonsVideo({
+            id: 'movie-bts-demo',
+            title: 'Making of Taj Mahal',
+            author: 'Mikros',
+            license: 'CC BY 3.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+            videoUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/2a/Making-Of_l_Taj_Mahal.webm',
+            thumbnailUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Making-Of_l_Taj_Mahal.webm/960px--Making-Of_l_Taj_Mahal.webm.jpg',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Making-Of_l_Taj_Mahal.webm',
+          }),
+        ],
+      },
+      {
+        name: 'Webseries',
+        slug: 'webseries',
+        gallery: [],
+        videos: [
+          commonsVideo({
+            id: 'webseries-bts-demo',
+            title: 'High Above Down Under: Behind the Scenes',
+            author: 'NASA Scientific Visualization Studio',
+            license: 'Public domain',
+            licenseUrl: 'https://commons.wikimedia.org/wiki/File:High_Above_Down_Under_Series_(SVS14362_HighAboveDownUnder_BehindTheScenes_YouTube).webm',
+            videoUrl: 'https://upload.wikimedia.org/wikipedia/commons/f/f9/High_Above_Down_Under_Series_%28SVS14362_HighAboveDownUnder_BehindTheScenes_YouTube%29.webm',
+            thumbnailUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/High_Above_Down_Under_Series_%28SVS14362_HighAboveDownUnder_BehindTheScenes_YouTube%29.webm/960px--High_Above_Down_Under_Series_%28SVS14362_HighAboveDownUnder_BehindTheScenes_YouTube%29.webm.jpg',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:High_Above_Down_Under_Series_(SVS14362_HighAboveDownUnder_BehindTheScenes_YouTube).webm',
+          }),
+        ],
+      },
+      {
+        name: 'Music Videos',
+        slug: 'music-videos',
+        gallery: [],
+        videos: [
+          commonsVideo({
+            id: 'music-video-bts-demo',
+            title: "Behind the scenes of Giant's Despair",
+            author: 'Tyler Savitski',
+            license: 'CC BY-SA 4.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+            videoUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/5e/One_Step_Closer_%22Giant%27s_Despair%22_Music_Video_-_GramsLivingRoom_pan_Outside2Inside.webm',
+            thumbnailUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/One_Step_Closer_%22Giant%27s_Despair%22_Music_Video_-_GramsLivingRoom_pan_Outside2Inside.webm/960px--One_Step_Closer_%22Giant%27s_Despair%22_Music_Video_-_GramsLivingRoom_pan_Outside2Inside.webm.jpg',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:One_Step_Closer_%22Giant%27s_Despair%22_Music_Video_-_GramsLivingRoom_pan_Outside2Inside.webm',
+          }),
+        ],
+      },
+    ],
+  },
+]
+
 export const NAV_LINKS = [
   { to: '/photography', label: 'Photography' },
+  { to: '/videography', label: 'Videography' },
   { to: '/magazines', label: 'Magazines', soon: true },
   { to: '/articles', label: 'Articles', soon: true },
   { to: '/about', label: 'About' },
